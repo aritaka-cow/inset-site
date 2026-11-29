@@ -6,6 +6,8 @@ const instagramAbInstagramUrl = "https://apps.apple.com/app/apple-store/id677648
 const instagramAbAdvantageUrl = "https://apps.apple.com/app/apple-store/id6776488290?pt=128992117&ct=instagram_jp_ab_adv_202607&mt=8";
 const instagramUsCampaignUrl = "https://apps.apple.com/us/app/inset-photo-frames/id6776488290?pt=128992117&ct=instagram_us_202607&mt=8";
 const instagramFrCampaignUrl = "https://apps.apple.com/app/apple-store/id6776488290?pt=128992117&ct=instagram_fr_202608&mt=8";
+const snsProfileCampaignUrl = (campaign) =>
+  `https://apps.apple.com/app/apple-store/id6776488290?pt=128992117&ct=${campaign}&mt=8`;
 
 export const criticalRedirects = [
   ...["en", "ja"].flatMap((locale) =>
@@ -45,7 +47,19 @@ export const criticalRedirects = [
     target: instagramFrCampaignUrl,
     status: 302,
     purpose: "Instagram France paid campaign (August 2026)"
-  }
+  },
+  // Owner's SNS profile links (ai-management#68). The owner places these stable paths on
+  // each profile once; the campaign token can later be switched (e.g. to sns_hit_jp) here.
+  ...[
+    ["x", "x_profile_jp"],
+    ["threads", "threads_profile_jp"],
+    ["instagram", "instagram_profile_jp"]
+  ].map(([medium, campaign]) => ({
+    source: `/go/${medium}`,
+    target: snsProfileCampaignUrl(campaign),
+    status: 302,
+    purpose: `SNS profile link (${medium})`
+  }))
 ];
 
 export function formatRedirect({ source, target, status }) {

@@ -27,3 +27,8 @@
 /go/instagram-jp-ab-adv-202607 https://apps.apple.com/app/apple-store/id6776488290?pt=128992117&ct=instagram_jp_ab_adv_202607&mt=8 302
 /go/instagram-us-202607-r2 https://apps.apple.com/us/app/inset-photo-frames/id6776488290?pt=128992117&ct=instagram_us_202607&mt=8 302
 /go/instagram-fr-202608-r2 https://apps.apple.com/app/apple-store/id6776488290?pt=128992117&ct=instagram_fr_202608&mt=8 302
+
+# Owner's SNS profile links (ai-management#68). Stable paths placed on each profile once.
+/go/x https://apps.apple.com/app/apple-store/id6776488290?pt=128992117&ct=x_profile_jp&mt=8 302
+/go/threads https://apps.apple.com/app/apple-store/id6776488290?pt=128992117&ct=threads_profile_jp&mt=8 302
+/go/instagram https://apps.apple.com/app/apple-store/id6776488290?pt=128992117&ct=instagram_profile_jp&mt=8 302
