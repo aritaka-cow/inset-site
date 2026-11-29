@@ -104,3 +104,9 @@ test("rejects an uncontracted tracking path", () => {
   const withUnexpected = `${validText}\n/go/untracked https://example.com 302`;
   assert.ok(validateCriticalRedirects(withUnexpected).includes("uncontracted /go/ redirect: /go/untracked"));
 });
+
+test("SNS profile redirects keep one campaign token per medium", () => {
+  assert.match(validText, /^\/go\/x .*ct=x_profile_jp&mt=8 302$/m);
+  assert.match(validText, /^\/go\/threads .*ct=threads_profile_jp&mt=8 302$/m);
+  assert.match(validText, /^\/go\/instagram .*ct=instagram_profile_jp&mt=8 302$/m);
+});

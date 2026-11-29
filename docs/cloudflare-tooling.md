@@ -97,6 +97,10 @@ These are click requests, not unique people. Reloads, repeated clicks, privacy t
 
 The redirect paths are static asset requests and do not invoke a Worker or paid storage product. Cloudflare states that static asset requests are free and unlimited. App Store Connect campaign reporting begins only after Apple's privacy thresholds and processing delay are met.
 
+## SNS profile links
+
+The owner places three stable paths on their social profiles once: `/go/x`, `/go/threads`, and `/go/instagram` (ai-management#68). Each returns a 302 to the App Store with one campaign token per medium (`x_profile_jp`, `threads_profile_jp`, `instagram_profile_jp`), so App Store Connect separates the media and Cloudflare counts the clicks by path. Because the profile keeps the same URL, a later token change (for example to `sns_hit_jp` during a hit, which needs the owner's confirmation each time) only changes the contract and `public/_redirects`, then follows the same merge, deploy, and live verification steps.
+
 ## Paid campaign redirect contract
 
 Paid links must exist in three places before activating spend:
