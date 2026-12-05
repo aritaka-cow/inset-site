@@ -1,4 +1,5 @@
-import { criticalRedirects, siteOrigin } from "./redirect-contracts.mjs";
+import { criticalRedirects, siteOrigin, snsProfileRoutes } from "./redirect-contracts.mjs";
+import { expectedLocation, snsProfileUserAgents } from "./sns-profile-user-agents.mjs";
 
 const attempts = Number(process.env.REDIRECT_VERIFY_ATTEMPTS || 6);
 const retryDelayMs = Number(process.env.REDIRECT_VERIFY_DELAY_MS || 5_000);
@@ -22,20 +23,22 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function verifyRedirect(redirect) {
+const snsSources = new Set(snsProfileRoutes.map((route) => route.source));
+
+async function verifyRedirect(redirect, headers = { "user-agent": "inset-site-deploy-smoke/1.0" }, label = "") {
   const url = new URL(redirect.source, origin);
   const response = await fetch(url, {
     method: "HEAD",
     redirect: "manual",
-    headers: { "user-agent": "inset-site-deploy-smoke/1.0" }
+    headers
   });
   const location = response.headers.get("location");
 
   if (response.status !== redirect.status) {
-    throw new Error(`${redirect.source} returned ${response.status}; expected ${redirect.status}`);
+    throw new Error(`${redirect.source}${label} returned ${response.status}; expected ${redirect.status}`);
   }
   if (location !== redirect.target) {
-    throw new Error(`${redirect.source} Location mismatch: ${location ?? "<missing>"}`);
+    throw new Error(`${redirect.source}${label} Location mismatch: ${location ?? "<missing>"}`);
   }
 }
 
@@ -104,8 +107,21 @@ async function verifyLanding(landing) {
   }
 }
 
+// SNS profile paths route by device in workers/site.js, so they are checked once
+// per representative User-Agent instead of with the generic smoke UA.
+const snsChecks = snsProfileRoutes.flatMap((route) =>
+  snsProfileUserAgents.map(({ label, device, ua }) => () =>
+    verifyRedirect(
+      { source: route.source, target: expectedLocation(route, device, "ja"), status: 302 },
+      { "user-agent": ua, "accept-language": "ja-JP,ja;q=0.9" },
+      ` [${label}]`
+    )
+  )
+);
+
 const liveChecks = [
-  ...criticalRedirects.map((redirect) => () => verifyRedirect(redirect)),
+  ...criticalRedirects.filter((redirect) => !snsSources.has(redirect.source)).map((redirect) => () => verifyRedirect(redirect)),
+  ...snsChecks,
   ...(verifyLandingCandidates ? landingCandidates.map((landing) => () => verifyLanding(landing)) : [])
 ];
 
@@ -120,7 +136,7 @@ for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const landingSummary = verifyLandingCandidates
       ? ` and ${landingCandidates.length} landing candidate`
       : "; landing candidates skipped (set VERIFY_LIVE_LANDING_CANDIDATES=1 after publication)";
-    console.log(`Live redirects valid: ${criticalRedirects.length} routes${landingSummary} on ${origin}`);
+    console.log(`Live redirects valid: ${criticalRedirects.length} routes (${snsChecks.length} SNS device checks)${landingSummary} on ${origin}`);
     process.exit(0);
   }
 

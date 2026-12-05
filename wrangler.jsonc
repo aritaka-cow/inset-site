@@ -2,6 +2,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "inset-site",
   "compatibility_date": "2026-07-15",
+  // Only the SNS profile links run the Worker (device routing); every other
+  // path, including the other /go/ redirects, stays on the static asset path.
+  "main": "./workers/site.js",
   "workers_dev": false,
   "preview_urls": true,
   "routes": [
@@ -13,6 +16,8 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    "binding": "ASSETS",
+    "run_worker_first": ["/go/x", "/go/threads", "/go/instagram"]
   }
 }

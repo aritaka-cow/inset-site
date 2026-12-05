@@ -17,7 +17,7 @@
     "preview": "npm run build:preview && WRANGLER_SEND_METRICS=false wrangler dev",
     "guard:production-deploy": "node scripts/guard-production-deploy.mjs",
     "validate:redirects": "node scripts/validate-redirects.mjs public/_redirects",
-    "test:redirects": "node --test scripts/redirect-contracts.test.mjs",
+    "test:redirects": "node --test scripts/redirect-contracts.test.mjs scripts/sns-profile-routing.test.mjs",
     "test:store-release": "node --test scripts/store-release.test.mjs scripts/store-release-dispatcher.test.mjs",
     "auto-publish:dry-run": "DRY_RUN=true node scripts/auto-publish-on-store-release.mjs",
     "verify:live-redirects": "node scripts/verify-live-redirects.mjs",
