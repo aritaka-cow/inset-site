@@ -62,6 +62,29 @@ export const criticalRedirects = [
   }))
 ];
 
+// The three SNS profile paths run through workers/site.js first (wrangler.jsonc
+// run_worker_first), which routes by device. Apple devices get the same App Store
+// URL as the static rule above; the static rule stays as the contract and as the
+// behaviour of preview/static hosts without the Worker.
+export const googlePlayPackage = "app.inset.android";
+export const googlePlayProfileUrl = (medium) =>
+  `https://play.google.com/store/apps/details?id=${googlePlayPackage}&referrer=${encodeURIComponent(
+    `utm_source=${medium}&utm_medium=profile&utm_campaign=profile_jp`
+  )}`;
+
+export const snsProfileRoutes = criticalRedirects
+  .filter((redirect) => redirect.purpose.startsWith("SNS profile link"))
+  .map((redirect) => {
+    const medium = redirect.source.slice("/go/".length);
+    return {
+      medium,
+      source: redirect.source,
+      apple: redirect.target,
+      android: googlePlayProfileUrl(medium),
+      other: { ja: `${siteOrigin}/ja/`, default: `${siteOrigin}/` }
+    };
+  });
+
 export function formatRedirect({ source, target, status }) {
   return `${source} ${target} ${status}`;
 }

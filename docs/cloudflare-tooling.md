@@ -101,6 +101,20 @@ The redirect paths are static asset requests and do not invoke a Worker or paid 
 
 The owner places three stable paths on their social profiles once: `/go/x`, `/go/threads`, and `/go/instagram` (ai-management#68). Each returns a 302 to the App Store with one campaign token per medium (`x_profile_jp`, `threads_profile_jp`, `instagram_profile_jp`), so App Store Connect separates the media and Cloudflare counts the clicks by path. Because the profile keeps the same URL, a later token change (for example to `sns_hit_jp` during a hit, which needs the owner's confirmation each time) only changes the contract and `public/_redirects`, then follows the same merge, deploy, and live verification steps.
 
+### Device routing (ai-management#61)
+
+`/go/x`, `/go/threads`, and `/go/instagram` are the only paths listed in `wrangler.jsonc` `assets.run_worker_first`, so they alone invoke `workers/site.js`; every other path, including the other `/go/` redirects, stays on the free static asset path. The Worker reads the User-Agent (the in-app browsers of X, Instagram, and Threads keep the `iPhone`/`iPad`/`Android` token):
+
+| Device | 302 Location |
+|---|---|
+| iPhone, iPad, iPod, Mac (`Macintosh`, which iPadOS Safari also sends) | the same App Store URL as the static rule (`ct=<medium>_profile_jp`) |
+| Android | `https://play.google.com/store/apps/details?id=app.inset.android&referrer=utm_source%3D<medium>%26utm_medium%3Dprofile%26utm_campaign%3Dprofile_jp` |
+| Anything else (Windows, Linux, link-preview bots) | `https://inset.page/ja/` when the first `Accept-Language` is Japanese, otherwise `https://inset.page/` |
+
+Responses carry `Cache-Control: private, no-store` and `Vary: User-Agent, Accept-Language`. The static `public/_redirects` rules for the three paths stay as the contract and as the behaviour of hosts without the Worker. `scripts/sns-profile-routing.test.mjs` checks the table and that `run_worker_first` lists exactly these paths; `npm run verify:live-redirects` checks each path with the iPhone, X, Instagram, Threads, iPad, Android, Windows, and bot User-Agents in `scripts/sns-profile-user-agents.mjs`. Worker requests count toward the Workers free plan (100,000 a day), far above profile traffic; Cloudflare HTTP Analytics still counts the clicks by path as before.
+
+Merging does not deploy. Deploy right after merging (`npm run deploy:site` from a clean `main`, or the Deploy inset.page workflow), because the hourly monitor starts checking the Android and other-device routes as soon as `main` changes.
+
 ## Paid campaign redirect contract
 
 Paid links must exist in three places before activating spend:
